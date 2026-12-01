@@ -1,4 +1,4 @@
-.PHONY: all test clean
+.PHONY: all test check clean
 
 GNAT = gnatmake
 OBJ_DIR = obj
@@ -17,6 +17,14 @@ $(BIN_DIR)/tests: tests.adb src/vector_clocks.adb src/vector_clocks.ads
 test: $(BIN_DIR)/tests
 	@echo "Running tests..."
 	@$(BIN_DIR)/tests
+
+# Randomised check against an event-graph reference, plus a bounds edge case
+check:
+	mkdir -p $(OBJ_DIR) $(BIN_DIR)
+	$(GNAT) -Isrc -D $(OBJ_DIR) -o $(BIN_DIR)/check_vector_clocks check_vector_clocks.adb -gnat2022 -gnata
+	$(GNAT) -Isrc -D $(OBJ_DIR) -o $(BIN_DIR)/check_bounds check_bounds.adb -gnat2022 -gnata
+	$(BIN_DIR)/check_vector_clocks
+	$(BIN_DIR)/check_bounds
 
 clean:
 	rm -rf $(OBJ_DIR)/* $(BIN_DIR)/*
