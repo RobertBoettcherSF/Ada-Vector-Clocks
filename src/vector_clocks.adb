@@ -97,7 +97,8 @@ package body Vector_Clocks is
       -- it captures the "happens-before" relationship by taking the
       -- most advanced state for each process.
       for I in P.Clock'Range loop
-         P.Clock (I) := Natural'Max (P.Clock (I), Msg_Clock (I));
+         P.Clock (I) := Natural'Max
+           (P.Clock (I), Msg_Clock (Msg_Clock'First + (I - P.Clock'First)));
       end loop;
 
       -- Step 2: Increment the local clock component.
@@ -132,7 +133,7 @@ package body Vector_Clocks is
       -- This is the non-strict happens-before relation: Left may have
       -- happened before Right, or they may be equal.
       for I in Left'Range loop
-         if Left (I) > Right (I) then
+         if Left (I) > Right (Right'First + (I - Left'First)) then
             return False;
          end if;
       end loop;
